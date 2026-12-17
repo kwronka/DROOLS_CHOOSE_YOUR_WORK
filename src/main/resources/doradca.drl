@@ -1,0 +1,673 @@
+package doradca;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import pl.doradca.Interfejs;
+
+global pl.doradca.Interfejs ui;
+
+
+declare enum Etykieta
+    TYTUL_OKNA("Doradca wyboru kierunku studiów"),
+    PRZYCISK_DALEJ("Dalej"),
+    NAGLOWEK_WYNIKU("Najlepiej pasuje do Ciebie:"),
+    PRZYCISK_ZAKONCZ("Zakończ");
+    tekst : String;
+end
+
+declare enum Odpowiedz
+    TAK("Tak"),
+    NIE("Nie"),
+    SOLO("Samodzielnie"),
+    ZESPOL("W zespole");
+    tekst : String;
+end
+
+declare enum Pytanie
+    PYTANIE_SOLO_CZY_ZESPOL("Wolisz pracować samodzielnie, czy w zespole?"),
+    PYTANIE_ZYCIE_CHWILA("Czy masz tendencję do „życia chwilą”?"),
+    PYTANIE_SENS_ZYCIA("Czy często zastanawiasz się nad sensem życia?"),
+    PYTANIE_METAFORY("Czy łatwo „łapiesz” metafory?"),
+    PYTANIE_DIALEKTYCZNY_DESYTUACJONIZM("Czy zdarzyło Ci się użyć terminu „dialektyczny desytuacjonizm”, by określić absurdalność i fatalną wadę semiotyczną rzeczywistości?"),
+    PYTANIE_BAZGRANIE("Czy często bazgrzesz na zajęciach?"),
+    PYTANIE_TASMA_WD40("Czy zdarzyło Ci się coś naprawić taśmą naprawczą lub WD-40?"),
+    PYTANIE_JAK_DZIALA("Czy w historii Twoich ostatnich wyszukiwań jest fraza „jak działa ___”?"),
+    PYTANIE_PRACA_RECZNA("Czy lubisz pracować rękami?"),
+    PYTANIE_FARTUCH("Czy noszenie fartucha laboratoryjnego wydaje Ci się spełnieniem marzeń?"),
+    PYTANIE_SZTUKA_WAZNA("Czy sztuka jest dla Ciebie ważna?"),
+    PYTANIE_MATEMATYKA_JAK_JEZYK("Czy matematyka jest dla Ciebie jak drugi język?"),
+    PYTANIE_CZLOWIEK_DO_LUDZI("Czy jesteś „człowiekiem do ludzi”?"),
+    PYTANIE_DOBRY_Z_LICZB("Czy dobrze radzisz sobie z liczbami?"),
+    PYTANIE_BRZYDLIWY("Czy łatwo się brzydzisz (np. widokiem krwi)?"),
+    PYTANIE_EMPATYCZNY("Czy jesteś empatyczny?"),
+    PYTANIE_SIEDEM_LAT_STUDIOW("Czy jesteś gotów spędzić na studiach 7 lat lub dłużej?"),
+    PYTANIE_PRACA_Z_PACJENTAMI("Czy chciałbyś pracować bezpośrednio z pacjentami?"),
+    PYTANIE_ZDROWIE_PSYCHICZNE("Czy chciałbyś skupić się na zdrowiu psychicznym?"),
+    PYTANIE_WYWIADY_CZYTANIE_LUDZI("Czy dobrze prowadzisz wywiady i „czytasz” ludzi?"),
+    PYTANIE_JAK_DZIALA_UMYSL("Czy interesuje Cię, jak działa umysł?"),
+    PYTANIE_PASJA_PISANIA("Czy pasjonuje Cię pisanie?"),
+    PYTANIE_INTUICJA_W_WYBORACH("Czy w życiowych wyborach kierujesz się intuicją?"),
+    PYTANIE_LIDER("Czy uważasz się za lidera?"),
+    PYTANIE_SZERSZY_OBRAZ("Czy jesteś osobą widzącą „szerszy obraz”?"),
+    PYTANIE_LOD_ESKIMOSOWI("Czy potrafiłbyś sprzedać lód Eskimosowi?"),
+    PYTANIE_POKOCHAC_EXCELA("Czy mógłbyś pokochać Microsoft Excel?"),
+    PYTANIE_SPRAWIEDLIWOSC_NAD_MILOSIERDZIEM("Czy sprawiedliwość jest ważniejsza niż miłosierdzie?"),
+    PYTANIE_DRESZCZYK_EMOCJI("Czy lubisz dreszczyk emocji?"),
+    PYTANIE_STANDARDY_OPIEKI_ZDROWOTNEJ("Czy chcesz poprawiać standardy opieki zdrowotnej?"),
+    PYTANIE_INTERES_NAUKA("Czy interesujesz się nauką?"),
+    PYTANIE_BALAGAN_NA_BIURKU("Czy masz bałagan na biurku?");
+    tresc : String;
+end
+
+declare enum Wynik
+    WYNIK_FILOLOGIA("Filologia (język angielski, języki obce)", "Języki, literatura i analiza tekstu."),
+    WYNIK_FILOZOFIA("Filozofia", "Wielkie pytania, logika i krytyczne myślenie."),
+    WYNIK_USLUGI_OSOBISTE_KULINARNE("Usługi osobiste i kulinarne", "Praktyczny fach: gastronomia, uroda, usługi dla ludzi."),
+    WYNIK_RZEMIOSLO_BUDOWNICTWO_NAPRAWY("Budownictwo, rzemiosło i technologia napraw", "Praca rękami: budowa, instalacje, naprawy."),
+    WYNIK_SZTUKI_WIZUALNE_ARCHITEKTURA("Sztuki wizualne i architektura", "Rysunek, projektowanie i tworzenie form."),
+    WYNIK_ZARZADZANIE("Zarządzanie biznesem", "Kierowanie ludźmi i organizacjami."),
+    WYNIK_SPRZEDAZ_MARKETING("Sprzedaż i marketing", "Przekonywanie, komunikacja z klientem, promocja."),
+    WYNIK_FINANSE_KSIEGOWOSC("Finanse i księgowość", "Liczby, budżety, analiza finansowa."),
+    WYNIK_PRAWO_ADMINISTRACJA_BEZPIECZENSTWO("Prawo, administracja publiczna i bezpieczeństwo", "Prawo, służby, administracja i ochrona."),
+    WYNIK_PRACA_SPOLECZNA_TEOLOGIA("Praca społeczna i teologia", "Wspieranie społeczności i praca z wartościami."),
+    WYNIK_EDUKACJA_HISTORIA_NAUKI_SPOLECZNE("Pedagogika, historia i nauki społeczne", "Nauczanie, badanie społeczeństwa i przeszłości."),
+    WYNIK_PSYCHOLOGIA("Psychologia", "Zrozumienie ludzkiego umysłu i zachowania."),
+    WYNIK_BIOCHEMIA_NAUKI_FIZYCZNE("Biochemia i nauki fizyczne", "Laboratorium, eksperymenty, badanie natury."),
+    WYNIK_ZDROWIE_PSYCHICZNE_USLUGI_SPOLECZNE("Zdrowie psychiczne i usługi społeczne", "Psychoterapia, poradnictwo, wsparcie."),
+    WYNIK_PIELEGNIARSTWO_REHABILITACJA_TERAPIA("Pielęgniarstwo, rehabilitacja i terapia", "Bezpośrednia opieka nad pacjentami."),
+    WYNIK_LABORATORIA_ADMINISTRACJA_ZDROWIE_PUBLICZNE("Diagnostyka laboratoryjna, administracja ochrony zdrowia, zdrowie publiczne", "Ochrona zdrowia bez pracy przy łóżku pacjenta."),
+    WYNIK_INFORMATYKA_INZYNIERIA("Informatyka i inżynieria", "Budowanie systemów, algorytmów i maszyn."),
+    WYNIK_MATEMATYKA("Matematyka", "Abstrakcja, dowody, modele."),
+    WYNIK_KOMUNIKACJA_DZIENNIKARSTWO("Komunikacja i dziennikarstwo", "Pisanie, media i opowiadanie historii.");
+    nazwa : String;
+    opis : String;
+end
+
+// FAKTY PRZEDMIOTOWE 
+
+declare Udzielona
+    pytanie : Pytanie
+    odpowiedz : Odpowiedz
+end
+
+declare Rekomendacja
+    wynik : Wynik
+end
+
+
+// FUNKCJEKOMUNIKACJI Z GUI
+
+
+function Odpowiedz zadaj(Interfejs ui, Pytanie pytanie, Odpowiedz pierwsza, Odpowiedz druga) {
+    Map opcje = new LinkedHashMap();
+    opcje.put(pierwsza, pierwsza.getTekst());
+    opcje.put(druga, druga.getTekst());
+    return (Odpowiedz) ui.pytaj(
+            Etykieta.TYTUL_OKNA.getTekst(),
+            pytanie.getTresc(),
+            opcje,
+            pierwsza,
+            Etykieta.PRZYCISK_DALEJ.getTekst()
+    );
+}
+
+function Odpowiedz zadajTakNie(Interfejs ui, Pytanie pytanie) {
+    return zadaj(ui, pytanie, Odpowiedz.TAK, Odpowiedz.NIE);
+}
+
+
+// OBSŁUGA PRZERWANIA DIALOGU I PREZENTACJI WYNIKU
+
+
+rule "Przerwanie dialogu przez uzytkownika"
+    salience 100
+    when
+        Udzielona(odpowiedz == null)
+    then
+        drools.halt();
+end
+
+rule "Pokaz rekomendacje"
+    salience 50
+    when
+        Rekomendacja($w : wynik)
+    then
+        ui.pokazWynik(Etykieta.TYTUL_OKNA.getTekst(), Etykieta.NAGLOWEK_WYNIKU.getTekst(),
+                $w.getNazwa(), $w.getOpis(), Etykieta.PRZYCISK_ZAKONCZ.getTekst());
+        drools.halt();
+end
+
+
+// start
+
+rule "Pytanie: samodzielnie czy w zespole"
+    when
+        not Udzielona(pytanie == Pytanie.PYTANIE_SOLO_CZY_ZESPOL)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_SOLO_CZY_ZESPOL,
+                zadaj(ui, Pytanie.PYTANIE_SOLO_CZY_ZESPOL, Odpowiedz.SOLO, Odpowiedz.ZESPOL)));
+end
+
+// --- gałąź "samodzielnie"
+
+rule "Pytanie: zycie chwila"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_SOLO_CZY_ZESPOL, odpowiedz == Odpowiedz.SOLO)
+        not Udzielona(pytanie == Pytanie.PYTANIE_ZYCIE_CHWILA)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_ZYCIE_CHWILA,
+                zadajTakNie(ui, Pytanie.PYTANIE_ZYCIE_CHWILA)));
+end
+
+rule "Pytanie: sens zycia"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_ZYCIE_CHWILA, odpowiedz == Odpowiedz.TAK)
+        not Udzielona(pytanie == Pytanie.PYTANIE_SENS_ZYCIA)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_SENS_ZYCIA,
+                zadajTakNie(ui, Pytanie.PYTANIE_SENS_ZYCIA)));
+end
+
+rule "Pytanie: metafory"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_SENS_ZYCIA, odpowiedz == Odpowiedz.TAK)
+        not Udzielona(pytanie == Pytanie.PYTANIE_METAFORY)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_METAFORY,
+                zadajTakNie(ui, Pytanie.PYTANIE_METAFORY)));
+end
+
+rule "Pytanie: bazgranie"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_METAFORY, odpowiedz == Odpowiedz.TAK)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_SZTUKA_WAZNA, odpowiedz == Odpowiedz.TAK)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_BAZGRANIE)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_BAZGRANIE,
+                zadajTakNie(ui, Pytanie.PYTANIE_BAZGRANIE)));
+end
+
+rule "Pytanie: dialektyczny desytuacjonizm"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_BAZGRANIE, odpowiedz == Odpowiedz.NIE)
+        not Udzielona(pytanie == Pytanie.PYTANIE_DIALEKTYCZNY_DESYTUACJONIZM)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_DIALEKTYCZNY_DESYTUACJONIZM,
+                zadajTakNie(ui, Pytanie.PYTANIE_DIALEKTYCZNY_DESYTUACJONIZM)));
+end
+
+rule "Pytanie: jak dziala"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_SENS_ZYCIA, odpowiedz == Odpowiedz.NIE)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_CZLOWIEK_DO_LUDZI, odpowiedz == Odpowiedz.NIE)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_JAK_DZIALA)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_JAK_DZIALA,
+                zadajTakNie(ui, Pytanie.PYTANIE_JAK_DZIALA)));
+end
+
+rule "Pytanie: praca reczna"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_METAFORY, odpowiedz == Odpowiedz.NIE)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_JAK_DZIALA, odpowiedz == Odpowiedz.TAK)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_PRACA_RECZNA)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_PRACA_RECZNA,
+                zadajTakNie(ui, Pytanie.PYTANIE_PRACA_RECZNA)));
+end
+
+rule "Pytanie: tasma naprawcza lub WD-40"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_PRACA_RECZNA, odpowiedz == Odpowiedz.TAK)
+        not Udzielona(pytanie == Pytanie.PYTANIE_TASMA_WD40)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_TASMA_WD40,
+                zadajTakNie(ui, Pytanie.PYTANIE_TASMA_WD40)));
+end
+
+rule "Pytanie: fartuch laboratoryjny"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_PRACA_RECZNA, odpowiedz == Odpowiedz.NIE)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_BRZYDLIWY, odpowiedz == Odpowiedz.TAK)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_EMPATYCZNY, odpowiedz == Odpowiedz.NIE)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_FARTUCH)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_FARTUCH,
+                zadajTakNie(ui, Pytanie.PYTANIE_FARTUCH)));
+end
+
+rule "Pytanie: sztuka wazna"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_FARTUCH, odpowiedz == Odpowiedz.NIE)
+        not Udzielona(pytanie == Pytanie.PYTANIE_SZTUKA_WAZNA)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_SZTUKA_WAZNA,
+                zadajTakNie(ui, Pytanie.PYTANIE_SZTUKA_WAZNA)));
+end
+
+rule "Pytanie: matematyka jak drugi jezyk"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_SZTUKA_WAZNA, odpowiedz == Odpowiedz.NIE)
+        not Udzielona(pytanie == Pytanie.PYTANIE_MATEMATYKA_JAK_JEZYK)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_MATEMATYKA_JAK_JEZYK,
+                zadajTakNie(ui, Pytanie.PYTANIE_MATEMATYKA_JAK_JEZYK)));
+end
+
+rule "Pytanie: czlowiek do ludzi"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_ZYCIE_CHWILA, odpowiedz == Odpowiedz.NIE)
+        not Udzielona(pytanie == Pytanie.PYTANIE_CZLOWIEK_DO_LUDZI)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_CZLOWIEK_DO_LUDZI,
+                zadajTakNie(ui, Pytanie.PYTANIE_CZLOWIEK_DO_LUDZI)));
+end
+
+rule "Pytanie: dobry z liczb"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_CZLOWIEK_DO_LUDZI, odpowiedz == Odpowiedz.TAK)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_DRESZCZYK_EMOCJI, odpowiedz == Odpowiedz.TAK)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_DOBRY_Z_LICZB)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_DOBRY_Z_LICZB,
+                zadajTakNie(ui, Pytanie.PYTANIE_DOBRY_Z_LICZB)));
+end
+
+rule "Pytanie: brzydliwy"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_JAK_DZIALA, odpowiedz == Odpowiedz.NIE)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_DOBRY_Z_LICZB, odpowiedz == Odpowiedz.TAK)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_BRZYDLIWY)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_BRZYDLIWY,
+                zadajTakNie(ui, Pytanie.PYTANIE_BRZYDLIWY)));
+end
+
+rule "Pytanie: empatyczny"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_BRZYDLIWY, odpowiedz == Odpowiedz.NIE)
+        not Udzielona(pytanie == Pytanie.PYTANIE_EMPATYCZNY)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_EMPATYCZNY,
+                zadajTakNie(ui, Pytanie.PYTANIE_EMPATYCZNY)));
+end
+
+//  gałąź "w zespole"
+
+rule "Pytanie: intuicja w wyborach"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_SOLO_CZY_ZESPOL, odpowiedz == Odpowiedz.ZESPOL)
+        not Udzielona(pytanie == Pytanie.PYTANIE_INTUICJA_W_WYBORACH)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_INTUICJA_W_WYBORACH,
+                zadajTakNie(ui, Pytanie.PYTANIE_INTUICJA_W_WYBORACH)));
+end
+
+rule "Pytanie: lider"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_INTUICJA_W_WYBORACH, odpowiedz == Odpowiedz.TAK)
+        not Udzielona(pytanie == Pytanie.PYTANIE_LIDER)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_LIDER,
+                zadajTakNie(ui, Pytanie.PYTANIE_LIDER)));
+end
+
+rule "Pytanie: dreszczyk emocji"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_INTUICJA_W_WYBORACH, odpowiedz == Odpowiedz.NIE)
+        not Udzielona(pytanie == Pytanie.PYTANIE_DRESZCZYK_EMOCJI)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_DRESZCZYK_EMOCJI,
+                zadajTakNie(ui, Pytanie.PYTANIE_DRESZCZYK_EMOCJI)));
+end
+
+rule "Pytanie: pokochac Excela"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_LIDER, odpowiedz == Odpowiedz.TAK)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_BALAGAN_NA_BIURKU, odpowiedz == Odpowiedz.TAK)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_POKOCHAC_EXCELA)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_POKOCHAC_EXCELA,
+                zadajTakNie(ui, Pytanie.PYTANIE_POKOCHAC_EXCELA)));
+end
+
+rule "Pytanie: lod Eskimosowi"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_POKOCHAC_EXCELA, odpowiedz == Odpowiedz.TAK)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_JAK_DZIALA_UMYSL, odpowiedz == Odpowiedz.NIE)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_LOD_ESKIMOSOWI)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_LOD_ESKIMOSOWI,
+                zadajTakNie(ui, Pytanie.PYTANIE_LOD_ESKIMOSOWI)));
+end
+
+rule "Pytanie: szerszy obraz"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_LOD_ESKIMOSOWI, odpowiedz == Odpowiedz.NIE)
+        not Udzielona(pytanie == Pytanie.PYTANIE_SZERSZY_OBRAZ)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_SZERSZY_OBRAZ,
+                zadajTakNie(ui, Pytanie.PYTANIE_SZERSZY_OBRAZ)));
+end
+
+rule "Pytanie: sprawiedliwosc nad milosierdziem"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_POKOCHAC_EXCELA, odpowiedz == Odpowiedz.NIE)
+        not Udzielona(pytanie == Pytanie.PYTANIE_SPRAWIEDLIWOSC_NAD_MILOSIERDZIEM)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_SPRAWIEDLIWOSC_NAD_MILOSIERDZIEM,
+                zadajTakNie(ui, Pytanie.PYTANIE_SPRAWIEDLIWOSC_NAD_MILOSIERDZIEM)));
+end
+
+rule "Pytanie: standardy opieki zdrowotnej"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_LIDER, odpowiedz == Odpowiedz.NIE)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_DRESZCZYK_EMOCJI, odpowiedz == Odpowiedz.NIE)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_STANDARDY_OPIEKI_ZDROWOTNEJ)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_STANDARDY_OPIEKI_ZDROWOTNEJ,
+                zadajTakNie(ui, Pytanie.PYTANIE_STANDARDY_OPIEKI_ZDROWOTNEJ)));
+end
+
+rule "Pytanie: balagan na biurku"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_STANDARDY_OPIEKI_ZDROWOTNEJ, odpowiedz == Odpowiedz.NIE)
+        not Udzielona(pytanie == Pytanie.PYTANIE_BALAGAN_NA_BIURKU)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_BALAGAN_NA_BIURKU,
+                zadajTakNie(ui, Pytanie.PYTANIE_BALAGAN_NA_BIURKU)));
+end
+
+rule "Pytanie: zainteresowanie nauka"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_STANDARDY_OPIEKI_ZDROWOTNEJ, odpowiedz == Odpowiedz.TAK)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_BALAGAN_NA_BIURKU, odpowiedz == Odpowiedz.NIE)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_INTERES_NAUKA)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_INTERES_NAUKA,
+                zadajTakNie(ui, Pytanie.PYTANIE_INTERES_NAUKA)));
+end
+
+// część wspólna (zdrowie, ludzie, nauki społeczne)
+
+rule "Pytanie: siedem lat studiow"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_DOBRY_Z_LICZB, odpowiedz == Odpowiedz.NIE)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_EMPATYCZNY, odpowiedz == Odpowiedz.TAK)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_INTERES_NAUKA, odpowiedz == Odpowiedz.TAK)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_SIEDEM_LAT_STUDIOW)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_SIEDEM_LAT_STUDIOW,
+                zadajTakNie(ui, Pytanie.PYTANIE_SIEDEM_LAT_STUDIOW)));
+end
+
+rule "Pytanie: praca z pacjentami"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_SIEDEM_LAT_STUDIOW, odpowiedz == Odpowiedz.TAK)
+        not Udzielona(pytanie == Pytanie.PYTANIE_PRACA_Z_PACJENTAMI)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_PRACA_Z_PACJENTAMI,
+                zadajTakNie(ui, Pytanie.PYTANIE_PRACA_Z_PACJENTAMI)));
+end
+
+rule "Pytanie: zdrowie psychiczne"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_PRACA_Z_PACJENTAMI, odpowiedz == Odpowiedz.TAK)
+        not Udzielona(pytanie == Pytanie.PYTANIE_ZDROWIE_PSYCHICZNE)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_ZDROWIE_PSYCHICZNE,
+                zadajTakNie(ui, Pytanie.PYTANIE_ZDROWIE_PSYCHICZNE)));
+end
+
+rule "Pytanie: wywiady i czytanie ludzi"
+    when
+        (
+            Udzielona(pytanie == Pytanie.PYTANIE_INTERES_NAUKA, odpowiedz == Odpowiedz.NIE)
+            or
+            Udzielona(pytanie == Pytanie.PYTANIE_SIEDEM_LAT_STUDIOW, odpowiedz == Odpowiedz.NIE)
+        )
+        not Udzielona(pytanie == Pytanie.PYTANIE_WYWIADY_CZYTANIE_LUDZI)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_WYWIADY_CZYTANIE_LUDZI,
+                zadajTakNie(ui, Pytanie.PYTANIE_WYWIADY_CZYTANIE_LUDZI)));
+end
+
+rule "Pytanie: pasja pisania"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_WYWIADY_CZYTANIE_LUDZI, odpowiedz == Odpowiedz.TAK)
+        not Udzielona(pytanie == Pytanie.PYTANIE_PASJA_PISANIA)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_PASJA_PISANIA,
+                zadajTakNie(ui, Pytanie.PYTANIE_PASJA_PISANIA)));
+end
+
+rule "Pytanie: jak dziala umysl"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_PASJA_PISANIA, odpowiedz == Odpowiedz.NIE)
+        not Udzielona(pytanie == Pytanie.PYTANIE_JAK_DZIALA_UMYSL)
+        not Rekomendacja()
+    then
+        insert(new Udzielona(Pytanie.PYTANIE_JAK_DZIALA_UMYSL,
+                zadajTakNie(ui, Pytanie.PYTANIE_JAK_DZIALA_UMYSL)));
+end
+
+
+//  REKOMENDACJE KIERUNKÓW 
+
+rule "Rekomendacja: Filozofia"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_DIALEKTYCZNY_DESYTUACJONIZM, odpowiedz == Odpowiedz.TAK)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_FILOZOFIA));
+end
+
+rule "Rekomendacja: Filologia"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_DIALEKTYCZNY_DESYTUACJONIZM, odpowiedz == Odpowiedz.NIE)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_FILOLOGIA));
+end
+
+rule "Rekomendacja: Sztuki wizualne i architektura"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_BAZGRANIE, odpowiedz == Odpowiedz.TAK)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_SZTUKI_WIZUALNE_ARCHITEKTURA));
+end
+
+rule "Rekomendacja: Budownictwo, rzemioslo i technologia napraw"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_TASMA_WD40, odpowiedz == Odpowiedz.TAK)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_RZEMIOSLO_BUDOWNICTWO_NAPRAWY));
+end
+
+rule "Rekomendacja: Uslugi osobiste i kulinarne"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_TASMA_WD40, odpowiedz == Odpowiedz.NIE)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_USLUGI_OSOBISTE_KULINARNE));
+end
+
+rule "Rekomendacja: Biochemia i nauki fizyczne"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_FARTUCH, odpowiedz == Odpowiedz.TAK)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_BIOCHEMIA_NAUKI_FIZYCZNE));
+end
+
+rule "Rekomendacja: Matematyka"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_MATEMATYKA_JAK_JEZYK, odpowiedz == Odpowiedz.TAK)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_MATEMATYKA));
+end
+
+rule "Rekomendacja: Informatyka i inzynieria"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_MATEMATYKA_JAK_JEZYK, odpowiedz == Odpowiedz.NIE)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_INFORMATYKA_INZYNIERIA));
+end
+
+rule "Rekomendacja: Zarzadzanie biznesem"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_SZERSZY_OBRAZ, odpowiedz == Odpowiedz.TAK)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_ZARZADZANIE));
+end
+
+rule "Rekomendacja: Finanse i ksiegowosc"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_SZERSZY_OBRAZ, odpowiedz == Odpowiedz.NIE)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_FINANSE_KSIEGOWOSC));
+end
+
+rule "Rekomendacja: Sprzedaz i marketing"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_LOD_ESKIMOSOWI, odpowiedz == Odpowiedz.TAK)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_SPRZEDAZ_MARKETING));
+end
+
+rule "Rekomendacja: Prawo, administracja publiczna i bezpieczenstwo"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_SPRAWIEDLIWOSC_NAD_MILOSIERDZIEM, odpowiedz == Odpowiedz.TAK)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_PRAWO_ADMINISTRACJA_BEZPIECZENSTWO));
+end
+
+rule "Rekomendacja: Praca spoleczna i teologia"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_SPRAWIEDLIWOSC_NAD_MILOSIERDZIEM, odpowiedz == Odpowiedz.NIE)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_PRACA_SPOLECZNA_TEOLOGIA));
+end
+
+rule "Rekomendacja: Diagnostyka laboratoryjna, administracja ochrony zdrowia, zdrowie publiczne"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_PRACA_Z_PACJENTAMI, odpowiedz == Odpowiedz.NIE)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_LABORATORIA_ADMINISTRACJA_ZDROWIE_PUBLICZNE));
+end
+
+rule "Rekomendacja: Zdrowie psychiczne i uslugi spoleczne"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_ZDROWIE_PSYCHICZNE, odpowiedz == Odpowiedz.TAK)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_ZDROWIE_PSYCHICZNE_USLUGI_SPOLECZNE));
+end
+
+rule "Rekomendacja: Pielegniarstwo, rehabilitacja i terapia"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_ZDROWIE_PSYCHICZNE, odpowiedz == Odpowiedz.NIE)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_PIELEGNIARSTWO_REHABILITACJA_TERAPIA));
+end
+
+rule "Rekomendacja: Pedagogika, historia i nauki spoleczne"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_WYWIADY_CZYTANIE_LUDZI, odpowiedz == Odpowiedz.NIE)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_EDUKACJA_HISTORIA_NAUKI_SPOLECZNE));
+end
+
+rule "Rekomendacja: Komunikacja i dziennikarstwo"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_PASJA_PISANIA, odpowiedz == Odpowiedz.TAK)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_KOMUNIKACJA_DZIENNIKARSTWO));
+end
+
+rule "Rekomendacja: Psychologia"
+    when
+        Udzielona(pytanie == Pytanie.PYTANIE_JAK_DZIALA_UMYSL, odpowiedz == Odpowiedz.TAK)
+        not Rekomendacja()
+    then
+        insert(new Rekomendacja(Wynik.WYNIK_PSYCHOLOGIA));
+end
